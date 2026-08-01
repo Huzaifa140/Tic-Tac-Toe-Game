@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:#f4f4f4;
+            padding:20px;
+        }
+
+        .container{
+            display:flex;
+            gap:40px;
+            flex-wrap:wrap;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .scoreboard{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.2);
+            min-width:220px;
+        }
+
+        .scoreboard h2{
+            margin-bottom:15px;
+            text-align:center;
+        }
+
+        .scoreboard p{
+            margin:8px 0;
+            font-size:18px;
+        }
+
+        .game{
+            text-align:center;
+        }
+
+        h1{
+            margin-bottom:10px;
+        }
+
+        .status{
+            margin-bottom:20px;
+            color:#444;
+        }
+
+        .board{
+            width:90vw;
+            max-width:450px;
+            aspect-ratio:1/1;
+
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:5px;
+            margin:auto;
+        }
+
+        .cell{
+            background:white;
+            border:2px solid black;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            font-size:3rem;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .cell:hover{
+            background:#e8e8e8;
+        }
+
+        button{
+            margin-top:20px;
+            padding:10px 20px;
+            border:none;
+            border-radius:5px;
+            background:#007bff;
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="scoreboard">
+
+            <h2>Score Board</h2>
+
+            <p id="player1Name">Player 1 (X)</p>
+            <p>Score: <span id="scoreX">0</span></p>
+
+            <hr><br>
+
+            <p id="player2Name">Player 2 (O)</p>
+            <p>Score: <span id="scoreO">0</span></p>
+
+        </div>
+
+        <div class="game">
+
+            <h1>Tic Tac Toe</h1>
+
+            <h3 class="status">Loading...</h3>
+
+            <div class="board">
+
+                <div class="cell"></div>
+                <div class="cell"></div>
+                <div class="cell"></div>
+
+                <div class="cell"></div>
+                <div class="cell"></div>
+                <div class="cell"></div>
+
+                <div class="cell"></div>
+                <div class="cell"></div>
+                <div class="cell"></div>
+
+            </div>
+
+            <button id="restart">
+                Restart Round
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const cells = document.querySelectorAll(".cell");
+        const statusText = document.querySelector(".status");
+        const restartBtn = document.getElementById("restart");
+
+        let player1 = prompt("Enter Player 1 Name (X)");
+        let player2 = prompt("Enter Player 2 Name (O)");
+
+        if(player1 === "" || player1 === null){
+            player1 = "Player 1";
+        }
+
+        if(player2 === "" || player2 === null){
+            player2 = "Player 2";
+        }
+
+        document.getElementById("player1Name").textContent =
+        player1 + " (X)";
+
+        document.getElementById("player2Name").textContent =
+        player2 + " (O)";
+
+        let scoreX = 0;
+        let scoreO = 0;
+
+        let currentPlayer = "X";
+        let gameActive = true;
+
+        statusText.textContent =
+        player1 + "'s Turn";
+
+        const winningCombinations = [
+
+            [0,1,2],
+            [3,4,5],
+            [6,7,8],
+
+            [0,3,6],
+            [1,4,7],
+            [2,5,8],
+
+            [0,4,8],
+            [2,4,6]
+
+        ];
+
+        cells.forEach(cell=>{
+            cell.addEventListener("click",cellClicked);
+        });
+
+        restartBtn.addEventListener("click",restartGame);
+
+        function cellClicked(){
+
+            if(this.textContent !== "" || !gameActive){
+                return;
+            }
+
+            this.textContent = currentPlayer;
+
+            checkWinner();
+
+            if(gameActive){
+
+                currentPlayer =
+                currentPlayer === "X" ? "O" : "X";
+
+                let currentName =
+                currentPlayer === "X"
+                ? player1
+                : player2;
+
+                statusText.textContent =
+                currentName + "'s Turn";
+            }
+        }
+
+        function checkWinner(){
+
+            for(let combo of winningCombinations){
+
+                let a = cells[combo[0]].textContent;
+                let b = cells[combo[1]].textContent;
+                let c = cells[combo[2]].textContent;
+
+                if(a === "" || b === "" || c === ""){
+                    continue;
+                }
+
+                if(a === b && b === c){
+
+                    gameActive = false;
+
+                    if(a === "X"){
+
+                        scoreX++;
+
+                        document.getElementById("scoreX")
+                        .textContent = scoreX;
+
+                        statusText.textContent =
+                        "🏆 " + player1 + " Wins!";
+
+                    }
+                    else{
+
+                        scoreO++;
+
+                        document.getElementById("scoreO")
+                        .textContent = scoreO;
+
+                        statusText.textContent =
+                        "🏆 " + player2 + " Wins!";
+
+                    }
+
+                    return;
+                }
+            }
+
+            let draw =
+            [...cells].every(cell =>
+            cell.textContent !== "");
+
+            if(draw){
+
+                gameActive = false;
+
+                statusText.textContent =
+                "🤝 Match Draw!";
+            }
+        }
+
+        function restartGame(){
+
+            cells.forEach(cell=>{
+                cell.textContent = "";
+            });
+
+            currentPlayer = "X";
+            gameActive = true;
+
+            statusText.textContent =
+            player1 + "'s Turn";
+        }
+
+    </script>
+
+</body>
+</html>
